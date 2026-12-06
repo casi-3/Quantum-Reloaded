@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.2
+
+### Added
+- API key authentication for qBittorrent 5.2 and later. Paste the key (it starts with `qbt_`) in the password field; the username is then not needed. With a key, Quantum skips the login and sends the key in an `Authorization: Bearer` header.
+
+### Fixed
+- Quantum could send an old port to qBittorrent after ProtonVPN gave a new one, typically after a reboot or a ProtonVPN update. It used the first log file that contained a port, which could be an older file. It now reads every candidate log file and uses the most recent port line.
+
 ## 1.6.1
 
 ### Fixed

@@ -196,7 +196,7 @@ Partial Class Main
         TXT_Username.Dock = DockStyle.Fill
         TXT_Username.Location = New Point(3, 35)
         TXT_Username.Name = "TXT_Username"
-        TXT_Username.PlaceholderText = "Username"
+        TXT_Username.PlaceholderText = "Username (not needed with an API key)"
         TXT_Username.Size = New Size(375, 23)
         TXT_Username.TabIndex = 4
         TXT_Username.TextAlign = HorizontalAlignment.Center
@@ -207,11 +207,11 @@ Partial Class Main
         TXT_Password.Dock = DockStyle.Fill
         TXT_Password.Location = New Point(3, 67)
         TXT_Password.Name = "TXT_Password"
-        TXT_Password.PlaceholderText = "Password"
+        TXT_Password.PlaceholderText = "Password or API key"
         TXT_Password.Size = New Size(375, 23)
         TXT_Password.TabIndex = 5
         TXT_Password.TextAlign = HorizontalAlignment.Center
-        TT_Main.SetToolTip(TXT_Password, "qBittorrent Password")
+        TT_Main.SetToolTip(TXT_Password, "qBittorrent password, or an API key (qbt_...) generated in qBittorrent 5.2 or later. With an API key, the username is not needed.")
         TXT_Password.UseSystemPasswordChar = True
         CHK_IgnoreCert.Dock = DockStyle.Fill
         CHK_IgnoreCert.Name = "CHK_IgnoreCert"

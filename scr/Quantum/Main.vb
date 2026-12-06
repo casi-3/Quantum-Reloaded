@@ -22,19 +22,64 @@ Public Class Main
 
     End Sub
 
-    Private Function BuildClient(ByVal pHost As String) As QBittorrentClient
+    Private Class ApiKeyHandler
+        Inherits System.Net.Http.DelegatingHandler
+
+        Private ReadOnly Key As String
+
+        Public Sub New(ByVal pKey As String, ByVal pInner As System.Net.Http.HttpMessageHandler)
+
+            MyBase.New(pInner)
+            Key = pKey
+
+        End Sub
+
+        Protected Overrides Function SendAsync(request As System.Net.Http.HttpRequestMessage, cancellationToken As Threading.CancellationToken) As Task(Of System.Net.Http.HttpResponseMessage)
+
+            request.Headers.Authorization = New System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", Key)
+            Return MyBase.SendAsync(request, cancellationToken)
+
+        End Function
+
+    End Class
+
+    Private Shared Function IsApiKey(ByVal pSecret As String) As Boolean
+
+        Return pSecret IsNot Nothing AndAlso pSecret.StartsWith("qbt_", StringComparison.Ordinal) AndAlso pSecret.Length = 32
+
+    End Function
+
+    Private Function BuildClient(ByVal pHost As String, ByVal pSecret As String) As QBittorrentClient
+
+        Dim Handler As New System.Net.Http.HttpClientHandler()
 
         If My.Settings.IgnoreCertErrors Then
 
-            Dim Handler As New System.Net.Http.HttpClientHandler()
             Handler.ServerCertificateCustomValidationCallback = System.Net.Http.HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
-            Return New QBittorrentClient(New Uri(pHost), Handler, True)
-
-        Else
-
-            Return New QBittorrentClient(New Uri(pHost))
 
         End If
+
+        If IsApiKey(pSecret) Then
+
+            Return New QBittorrentClient(New Uri(pHost), New ApiKeyHandler(pSecret, Handler), True)
+
+        End If
+
+        Return New QBittorrentClient(New Uri(pHost), Handler, True)
+
+    End Function
+
+    Private Async Function ConnectAsync(ByVal pHost As String, ByVal pUsername As String, ByVal pSecret As String) As Task(Of QBittorrentClient)
+
+        Dim Client As QBittorrentClient = BuildClient(pHost, pSecret)
+
+        If Not IsApiKey(pSecret) Then
+
+            Await Client.LoginAsync(pUsername, pSecret)
+
+        End If
+
+        Return Client
 
     End Function
 
@@ -47,10 +92,7 @@ Public Class Main
             LV_VPNLogFile.Items.Clear()
 
             ' Open a new connection to qBittorrnet
-            Dim Client = BuildClient(My.Settings.Host)
-
-            ' Pass user/pass if needed
-            Await Client.LoginAsync(My.Settings.Username, My.Settings.Password)
+            Dim Client = Await ConnectAsync(My.Settings.Host, My.Settings.Username, My.Settings.Password)
 
             ' Get current preferences
             Dim Prefs = New Preferences()
@@ -81,10 +123,7 @@ Public Class Main
         Try
 
             ' Open a new connection to qBittorrnet
-            Dim Client = BuildClient(TXT_Host.Text)
-
-            ' Pass user/pass if needed
-            Await Client.LoginAsync(TXT_Username.Text, TXT_Password.Text)
+            Dim Client = Await ConnectAsync(TXT_Host.Text, TXT_Username.Text, TXT_Password.Text)
 
             ' Get current preferences
             Dim Prefs = New Preferences()
@@ -252,10 +291,7 @@ Public Class Main
         Try
 
             ' Open a new connection to qBittorrnet
-            Dim Client = BuildClient(My.Settings.Host)
-
-            ' Pass user/pass if needed
-            Await Client.LoginAsync(My.Settings.Username, My.Settings.Password)
+            Dim Client = Await ConnectAsync(My.Settings.Host, My.Settings.Username, My.Settings.Password)
 
             ' Push settings to qBittorrnet
             Await Client.SetPreferencesAsync(New Preferences With {.ListenPort = pPort})
@@ -315,7 +351,7 @@ Public Class Main
 
             Dim TempValidPort As Integer = -1
 
-            Dim Candidates As List(Of String) = GetCandidateLogPaths(My.Settings.AutoFindLog)
+            Dim Candidates As List(Of String) = OrderByNewestPortPair(GetCandidateLogPaths(My.Settings.AutoFindLog))
 
             If Candidates.Count = 0 Then
 
@@ -762,7 +798,7 @@ Public Class Main
 
         Try
 
-            Dim Candidates As List(Of String) = GetCandidateLogPaths(True)
+            Dim Candidates As List(Of String) = OrderByNewestPortPair(GetCandidateLogPaths(True))
 
             If Candidates.Count = 0 Then Return
 
@@ -905,6 +941,65 @@ Public Class Main
         End If
 
         Return Result
+
+    End Function
+
+    Private Function OrderByNewestPortPair(ByVal pCandidates As List(Of String)) As List(Of String)
+
+        Dim Stamps As New Dictionary(Of String, DateTime)(StringComparer.OrdinalIgnoreCase)
+
+        For Each C As String In pCandidates
+
+            Stamps(C) = LatestPortPairTime(C)
+
+        Next
+
+        Dim Ordered As New List(Of String)(pCandidates)
+
+        Ordered.Sort(Function(a, b)
+                         Dim ByTime As Integer = Stamps(b).CompareTo(Stamps(a))
+                         If ByTime <> 0 Then Return ByTime
+                         Return pCandidates.IndexOf(a).CompareTo(pCandidates.IndexOf(b))
+                     End Function)
+
+        Return Ordered
+
+    End Function
+
+    Private Function LatestPortPairTime(ByVal pPath As String) As DateTime
+
+        Dim Latest As DateTime = DateTime.MinValue
+
+        Try
+
+            Using Reader As New StreamReader(New FileStream(pPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+
+                Dim Line As String = Reader.ReadLine()
+
+                While Line IsNot Nothing
+
+                    If Line.Contains("Port pair") AndAlso Line.Contains(" | ") AndAlso Line.Contains("->") AndAlso Line.Contains(",") Then
+
+                        Dim Stamp As DateTime
+
+                        If DateTime.TryParse(Line.Split(" | ")(0).Trim(), Globalization.CultureInfo.InvariantCulture, Globalization.DateTimeStyles.AdjustToUniversal Or Globalization.DateTimeStyles.AssumeUniversal, Stamp) AndAlso Stamp > Latest Then
+
+                            Latest = Stamp
+
+                        End If
+
+                    End If
+
+                    Line = Reader.ReadLine()
+
+                End While
+
+            End Using
+
+        Catch
+        End Try
+
+        Return Latest
 
     End Function
 
