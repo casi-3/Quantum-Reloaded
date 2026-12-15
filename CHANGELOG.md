@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.3
+
+### Security
+- The qBittorrent password or API key is now encrypted with Windows DPAPI before it is saved, so only your Windows account on that PC can read it. A password saved in plain text by an older version is converted the first time 1.6.3 starts.
+- The plain text copies kept in the settings folders of older versions are wiped when Quantum starts.
+
+### Added
+- A **Forget** button next to Test/Save/Update removes the saved username and password or API key, without touching the other settings.
+
 ## 1.6.2
 
 ### Added

@@ -25,6 +25,7 @@ Partial Class Main
         components = New ComponentModel.Container()
         Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(Main))
         BTN_TestSaveUpdate = New Button()
+        BTN_ForgetCredentials = New Button()
         TMR_Main = New Timer(components)
         LV_VPNLogFile = New ListView()
         CH_VPNDateTime = New ColumnHeader()
@@ -99,6 +100,17 @@ Partial Class Main
         BTN_TestSaveUpdate.Text = "Test/Save/Update"
         TT_Main.SetToolTip(BTN_TestSaveUpdate, "Test the qBittorrent settings above, if it connects the settings will be saved, this will also force a port update")
         BTN_TestSaveUpdate.UseVisualStyleBackColor = True
+        ' 
+        ' BTN_ForgetCredentials
+        ' 
+        BTN_ForgetCredentials.Dock = DockStyle.Right
+        BTN_ForgetCredentials.Location = New Point(304, 19)
+        BTN_ForgetCredentials.Name = "BTN_ForgetCredentials"
+        BTN_ForgetCredentials.Size = New Size(80, 26)
+        BTN_ForgetCredentials.TabIndex = 7
+        BTN_ForgetCredentials.Text = "Forget"
+        TT_Main.SetToolTip(BTN_ForgetCredentials, "Remove the saved username and password or API key")
+        BTN_ForgetCredentials.UseVisualStyleBackColor = True
         ' 
         ' TMR_Main
         ' 
@@ -351,6 +363,7 @@ Partial Class Main
         ' GB_Action
         ' 
         GB_Action.Controls.Add(BTN_TestSaveUpdate)
+        GB_Action.Controls.Add(BTN_ForgetCredentials)
         GB_Action.Dock = DockStyle.Fill
         GB_Action.Location = New Point(3, 253)
         GB_Action.Name = "GB_Action"
@@ -610,6 +623,7 @@ Partial Class Main
     End Sub
 
     Friend WithEvents BTN_TestSaveUpdate As Button
+    Friend WithEvents BTN_ForgetCredentials As Button
     Friend WithEvents TMR_Main As Timer
     Friend WithEvents LV_VPNLogFile As ListView
     Friend WithEvents CH_VPNDateTime As ColumnHeader

@@ -49,7 +49,7 @@ Once you give it your qBittorrent connection details, Quantum finds the ProtonVP
 2. Startup: enable or disable Quantum starting when you log in (per account).
 3. Log file: leave automatic detection on. If you select it manually you have to redo it after every ProtonVPN update.
 4. Host: `http://127.0.0.1:8080` by default. Change the IP/port for a remote instance. If you use HTTPS, change `http` to `https`.
-5. Username and password: the ones from the qBittorrent setup above (blank if you use localhost bypass). With an API key, paste the key in the password field and leave the username blank.
+5. Username and password: the ones from the qBittorrent setup above (blank if you use localhost bypass). With an API key, paste the key in the password field and leave the username blank. The password or key is saved encrypted for your Windows account, and the **Forget** button removes it.
 6. If your WebUI uses a self-signed HTTPS certificate, tick "Ignore certificate errors (self-signed HTTPS)".
 7. Optionally set a post-update script.
 8. The Test / Save / Update Port Now button is dynamic: it tests and saves the configuration, or forces an immediate port update.

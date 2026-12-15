@@ -92,7 +92,7 @@ Public Class Main
             LV_VPNLogFile.Items.Clear()
 
             ' Open a new connection to qBittorrnet
-            Dim Client = Await ConnectAsync(My.Settings.Host, My.Settings.Username, My.Settings.Password)
+            Dim Client = Await ConnectAsync(My.Settings.Host, My.Settings.Username, SavedPassword())
 
             ' Get current preferences
             Dim Prefs = New Preferences()
@@ -134,9 +134,7 @@ Public Class Main
 
             ' If connection doesnt throw an exception then the configuration if good, save settings
             My.Settings.Host = TXT_Host.Text
-            My.Settings.Username = TXT_Username.Text
-            My.Settings.Password = TXT_Password.Text
-            My.Settings.Save()
+            SaveCredentials(TXT_Username.Text, TXT_Password.Text)
 
             LogOutput("Connected to qBittorrent, settings saved!", True, False)
 
@@ -291,7 +289,7 @@ Public Class Main
         Try
 
             ' Open a new connection to qBittorrnet
-            Dim Client = Await ConnectAsync(My.Settings.Host, My.Settings.Username, My.Settings.Password)
+            Dim Client = Await ConnectAsync(My.Settings.Host, My.Settings.Username, SavedPassword())
 
             ' Push settings to qBittorrnet
             Await Client.SetPreferencesAsync(New Preferences With {.ListenPort = pPort})
@@ -680,6 +678,9 @@ Public Class Main
 
             End If
 
+            MigratePlaintextPassword()
+            WipeOldVersionPasswords()
+
         Catch ex As Exception
 
             MessageBox.Show(ex.Message)
@@ -755,7 +756,7 @@ Public Class Main
             ' Update UI with saved host/user/pass
             TXT_Host.Text = My.Settings.Host
             TXT_Username.Text = My.Settings.Username
-            TXT_Password.Text = My.Settings.Password
+            TXT_Password.Text = SavedPassword()
             CHK_IgnoreCert.Checked = My.Settings.IgnoreCertErrors
             UpdatePostScriptButton()
 
@@ -1731,7 +1732,7 @@ Public Class Main
 
             If TempUser = My.Settings.Username Then
 
-                If TempPass = My.Settings.Password Then
+                If TempPass = SavedPassword() Then
 
                     Update = True
 
@@ -1768,6 +1769,18 @@ Public Class Main
     Private Sub TXT_Password_TextChanged(sender As Object, e As EventArgs)
 
         UpdateConnectionUI()
+
+    End Sub
+
+    Private Sub BTN_ForgetCredentials_Click(sender As Object, e As EventArgs) Handles BTN_ForgetCredentials.Click
+
+        If MessageBox.Show("Remove the saved username and password or API key?", "Forget credentials", MessageBoxButtons.YesNo, MessageBoxIcon.Question) <> DialogResult.Yes Then Return
+
+        SaveCredentials("", "")
+        WipeOldVersionPasswords()
+        TXT_Username.Text = ""
+        TXT_Password.Text = ""
+        LogOutput("Saved credentials removed", True, False)
 
     End Sub
 
